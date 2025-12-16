@@ -1,8 +1,3 @@
-<?php 
-// /views/register.php
-
-?>
-
 <h2>Créer un Compte</h2>
 
 <?php 

@@ -1,7 +1,5 @@
 <?php 
-// /views/product_add_form.php
 
-// Les variables $error et $productData sont passées par le contrôleur
 $nom = htmlspecialchars($productData['nom'] ?? '');
 $description = htmlspecialchars($productData['description'] ?? '');
 $prix = htmlspecialchars($productData['prix'] ?? '');

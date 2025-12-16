@@ -1,8 +1,3 @@
-<?php 
-// /views/catalogue.php
-
-?>
-
 <h2>Notre Catalogue de Produits</h2>
 
 <div class="product-grid">

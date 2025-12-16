@@ -1,5 +1,4 @@
 <?php
-// /app/controllers/UserController.php
 
 require_once ROOT_PATH . 'app/models/UserModel.php';
 require_once ROOT_PATH . 'app/models/OrderModel.php';

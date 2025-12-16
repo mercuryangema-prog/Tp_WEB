@@ -1,5 +1,4 @@
 <?php 
-// /views/fiche_produit.php
 
 if (!isset($product)) {
     echo "<p>Erreur critique : Aucune donnée produit n'est disponible.</p>";
@@ -39,7 +38,6 @@ if (!isset($product)) {
         <?php endif; ?>
         
         <?php 
-        // Bouton visible UNIQUEMENT si l'utilisateur est admin
         if (isset($_SESSION['user']) && ($_SESSION['user']['is_admin'] ?? 0) == 1): 
         ?>
             <form action="index.php?controller=product&action=delete&id=<?php echo $product['id']; ?>" method="POST"

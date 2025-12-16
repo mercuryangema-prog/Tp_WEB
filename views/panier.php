@@ -1,5 +1,4 @@
 <?php 
-// /views/panier.php
 
 $cartItems = $_SESSION['cart'] ?? []; 
 

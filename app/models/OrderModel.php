@@ -1,5 +1,4 @@
 <?php
-// /app/models/OrderModel.php
 
 require_once ROOT_PATH . 'config/Database.php';
 

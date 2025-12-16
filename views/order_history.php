@@ -1,5 +1,4 @@
 <?php 
-// /views/order_history.php
 
 $prenom = htmlspecialchars($_SESSION['user']['prenom'] ?? 'Client');
 $nom = htmlspecialchars($_SESSION['user']['nom'] ?? '');

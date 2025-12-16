@@ -1,8 +1,3 @@
-<?php 
-// /views/login.php
-
-?>
-
 <h2>Connexion Utilisateur</h2>
 
 <?php 
