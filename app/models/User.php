@@ -1,5 +1,5 @@
 <?php
-// /app/models/User.php
+// app/models/User.php
 
 require_once __DIR__ . '/../config/Database.php';
 
@@ -14,6 +14,9 @@ class UserModel {
 
     /**
      * Authentifie un utilisateur
+     * @param string $email
+     * @param string $password
+     * @return array|false Retourne les infos utilisateur ou false
      */
     public function authenticate($email, $password) {
         $query = "SELECT id, name, email, password FROM {$this->table} WHERE email = :email LIMIT 1";
@@ -39,9 +42,11 @@ class UserModel {
 
     /**
      * Récupère un utilisateur par son ID
+     * @param int $id
+     * @return array|null
      */
     public function getUserById($id) {
-        $query = "SELECT id, name, email FROM {$this->table} WHERE id = :id LIMIT 1";
+        $query = "SELECT id, name, email, created_at FROM {$this->table} WHERE id = :id LIMIT 1";
         
         $stmt = $this->conn->prepare($query);
         $stmt->bindParam(':id', $id);
@@ -56,6 +61,10 @@ class UserModel {
 
     /**
      * Crée un nouvel utilisateur
+     * @param string $name
+     * @param string $email
+     * @param string $password
+     * @return bool
      */
     public function createUser($name, $email, $password) {
         // Vérifie si l'email existe déjà
@@ -79,15 +88,12 @@ class UserModel {
         $stmt->bindParam(':email', $email);
         $stmt->bindParam(':password', $hashedPassword);
 
-        if ($stmt->execute()) {
-            return true;
-        }
-        
-        return false;
+        return $stmt->execute();
     }
 
     /**
-     * Récupère tous les utilisateurs
+     * Récupère tous les utilisateurs (pour admin)
+     * @return array
      */
     public function getAllUsers() {
         $query = "SELECT id, name, email, created_at FROM {$this->table} ORDER BY created_at DESC";
@@ -100,6 +106,10 @@ class UserModel {
 
     /**
      * Met à jour un utilisateur
+     * @param int $id
+     * @param string $name
+     * @param string $email
+     * @return bool
      */
     public function updateUser($id, $name, $email) {
         $query = "UPDATE {$this->table} SET name = :name, email = :email WHERE id = :id";
@@ -115,6 +125,8 @@ class UserModel {
 
     /**
      * Supprime un utilisateur
+     * @param int $id
+     * @return bool
      */
     public function deleteUser($id) {
         $query = "DELETE FROM {$this->table} WHERE id = :id";

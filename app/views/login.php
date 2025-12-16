@@ -1,5 +1,5 @@
 <?php
-// /app/views/login.php
+// app/views/login.php
 ?>
 
 <h1>Connexion</h1>
@@ -33,12 +33,12 @@
         <button type="submit" class="btn btn-primary">Se connecter</button>
     </form>
 
-    <p style="margin-top: 20px; text-align: center;">
+    <p class="text-center">
         Pas encore de compte ? 
         <a href="/index.php?controller=Auth&action=showRegister">S'inscrire</a>
     </p>
 
-    <div class="info-box" style="margin-top: 30px; padding: 15px; background: #e7f3ff; border-left: 4px solid #2196F3;">
+    <div class="info-box">
         <h4>Compte de démonstration :</h4>
         <p><strong>Email :</strong> jean@example.com</p>
         <p><strong>Mot de passe :</strong> password123</p>

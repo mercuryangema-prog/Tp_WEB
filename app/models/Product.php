@@ -1,5 +1,5 @@
 <?php
-// /app/models/Product.php
+// app/models/Product.php
 
 require_once __DIR__ . '/../config/Database.php';
 
@@ -14,6 +14,7 @@ class ProductModel {
 
     /**
      * Récupère tous les produits
+     * @return array
      */
     public function getAllProducts() {
         $query = "SELECT * FROM {$this->table} ORDER BY created_at DESC";
@@ -26,12 +27,14 @@ class ProductModel {
 
     /**
      * Récupère un produit par son ID
+     * @param int $id
+     * @return array|null
      */
     public function getProductById($id) {
         $query = "SELECT * FROM {$this->table} WHERE id = :id LIMIT 1";
         
         $stmt = $this->conn->prepare($query);
-        $stmt->bindParam(':id', $id);
+        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
 
         if ($stmt->rowCount() > 0) {
@@ -43,6 +46,8 @@ class ProductModel {
 
     /**
      * Recherche des produits par nom ou description
+     * @param string $searchTerm
+     * @return array
      */
     public function searchProducts($searchTerm) {
         $query = "SELECT * FROM {$this->table} 
@@ -59,6 +64,12 @@ class ProductModel {
 
     /**
      * Crée un nouveau produit
+     * @param string $name
+     * @param string $description
+     * @param float $price
+     * @param string|null $image
+     * @param int $stock
+     * @return int|false ID du produit créé ou false
      */
     public function createProduct($name, $description, $price, $image = null, $stock = 0) {
         $query = "INSERT INTO {$this->table} (name, description, price, image, stock) 
@@ -70,7 +81,7 @@ class ProductModel {
         $stmt->bindParam(':description', $description);
         $stmt->bindParam(':price', $price);
         $stmt->bindParam(':image', $image);
-        $stmt->bindParam(':stock', $stock);
+        $stmt->bindParam(':stock', $stock, PDO::PARAM_INT);
 
         if ($stmt->execute()) {
             return $this->conn->lastInsertId();
@@ -81,6 +92,13 @@ class ProductModel {
 
     /**
      * Met à jour un produit
+     * @param int $id
+     * @param string $name
+     * @param string $description
+     * @param float $price
+     * @param string|null $image
+     * @param int $stock
+     * @return bool
      */
     public function updateProduct($id, $name, $description, $price, $image = null, $stock = 0) {
         $query = "UPDATE {$this->table} 
@@ -90,49 +108,57 @@ class ProductModel {
         
         $stmt = $this->conn->prepare($query);
         
-        $stmt->bindParam(':id', $id);
+        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
         $stmt->bindParam(':name', $name);
         $stmt->bindParam(':description', $description);
         $stmt->bindParam(':price', $price);
         $stmt->bindParam(':image', $image);
-        $stmt->bindParam(':stock', $stock);
+        $stmt->bindParam(':stock', $stock, PDO::PARAM_INT);
 
         return $stmt->execute();
     }
 
     /**
      * Supprime un produit
+     * @param int $id
+     * @return bool
      */
     public function deleteProduct($id) {
         $query = "DELETE FROM {$this->table} WHERE id = :id";
         
         $stmt = $this->conn->prepare($query);
-        $stmt->bindParam(':id', $id);
+        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
 
         return $stmt->execute();
     }
 
     /**
-     * Met à jour le stock d'un produit
+     * Met à jour le stock d'un produit (ajoute ou retire)
+     * @param int $id
+     * @param int $quantity Quantité à ajouter (positif) ou retirer (négatif)
+     * @return bool
      */
     public function updateStock($id, $quantity) {
         $query = "UPDATE {$this->table} SET stock = stock + :quantity WHERE id = :id";
         
         $stmt = $this->conn->prepare($query);
-        $stmt->bindParam(':id', $id);
-        $stmt->bindParam(':quantity', $quantity);
+        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
+        $stmt->bindParam(':quantity', $quantity, PDO::PARAM_INT);
 
         return $stmt->execute();
     }
 
     /**
-     * Vérifie si un produit est en stock
+     * Vérifie si un produit a suffisamment de stock
+     * @param int $id
+     * @param int $requestedQuantity
+     * @return bool
      */
     public function checkStock($id, $requestedQuantity) {
         $query = "SELECT stock FROM {$this->table} WHERE id = :id LIMIT 1";
         
         $stmt = $this->conn->prepare($query);
-        $stmt->bindParam(':id', $id);
+        $stmt->bindParam(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
 
         if ($stmt->rowCount() > 0) {

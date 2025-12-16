@@ -1,5 +1,5 @@
 <?php
-// /app/views/cart.php
+// app/views/cart.php
 // Variables disponibles : $cartItems, $total
 ?>
 
@@ -48,10 +48,10 @@
                         </td>
                         <td class="price"><?php echo number_format($item['price'], 2, ',', ' '); ?> €</td>
                         <td>
-                            <form method="POST" action="/index.php?controller=Cart&action=updateQuantity" style="display: inline;">
+                            <form method="POST" action="/index.php?controller=Cart&action=updateQuantity" class="quantity-form">
                                 <input type="hidden" name="product_id" value="<?php echo $item['id']; ?>">
                                 <input type="number" name="quantity" value="<?php echo $item['quantity']; ?>" 
-                                       min="0" max="99" style="width: 60px; padding: 5px;">
+                                       min="0" max="<?php echo $item['stock']; ?>" class="quantity-input">
                                 <button type="submit" class="btn-small">Mettre à jour</button>
                             </form>
                         </td>

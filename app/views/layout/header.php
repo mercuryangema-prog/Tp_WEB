@@ -1,25 +1,37 @@
 <?php
-// /app/views/layout/header.php
+// app/views/layout/header.php
+
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+require_once __DIR__ . '/../../controllers/CartController.php';
+$cartCount = CartController::getCartCount();
+
+$isLoggedIn = isset($_SESSION['user_id']);
+$userName = $isLoggedIn ? $_SESSION['user_name'] : '';
 ?>
 <!DOCTYPE html>
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mon E-commerce MVC</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f4f4f4; }
-        .container { width: 80%; margin: 20px auto; background: #fff; padding: 20px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
-        header { background: #333; color: white; padding: 1em; text-align: center; }
-        header a { color: white; text-decoration: none; margin: 0 15px; }
-        .product-card { border: 1px solid #ccc; padding: 15px; margin-bottom: 15px; border-radius: 5px; }
-        .product-card h3 { color: #007bff; }
-        .price { font-weight: bold; color: green; }
-    </style>
+    <link rel="stylesheet" href="/style.css">
 </head>
 <body>
     <header>
-        <a href="/index.php?controller=Product&action=listProducts">Accueil | Produits</a>
-        <a href="#">Panier (0)</a>
-        <a href="#">Connexion</a>
+        <nav>
+            <a href="/index.php?controller=Product&action=listProducts">🏠 Accueil | Produits</a>
+            <a href="/index.php?controller=Cart&action=viewCart">🛒 Panier (<?php echo $cartCount; ?>)</a>
+            
+            <?php if ($isLoggedIn): ?>
+                <span style="color: #4CAF50;">👤 <?php echo htmlspecialchars($userName); ?></span>
+                <a href="/index.php?controller=Auth&action=logout">🚪 Déconnexion</a>
+            <?php else: ?>
+                <a href="/index.php?controller=Auth&action=showLogin">🔐 Connexion</a>
+                <a href="/index.php?controller=Auth&action=showRegister">📝 Inscription</a>
+            <?php endif; ?>
+        </nav>
     </header>
     <div class="container">

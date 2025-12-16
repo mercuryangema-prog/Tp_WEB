@@ -1,4 +1,5 @@
 <?php
+// app/config/Database.php
 
 class Database {
     private $host = 'localhost';
@@ -26,13 +27,17 @@ class Database {
                 $this->conn = new PDO($dsn, $this->username, $this->password, $options);
                 
             } catch(PDOException $e) {
-                echo "Erreur de connexion : " . $e->getMessage();
-                die();
+                error_log("Erreur de connexion à la base de données : " . $e->getMessage());
+                die("Erreur de connexion à la base de données. Veuillez contacter l'administrateur.");
             }
         }
 
         return $this->conn;
     }
+
+    /**
+     * Ferme la connexion à la base de données
+     */
     public function closeConnection() {
         $this->conn = null;
     }

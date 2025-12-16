@@ -1,31 +1,35 @@
 <?php
-// /app/models/Order.php
+// app/models/Order.php
 
 require_once __DIR__ . '/../config/Database.php';
 require_once __DIR__ . '/Product.php';
 
-class OrderModel
-{
+class OrderModel {
     private $conn;
     private $table = 'orders';
     private $itemsTable = 'order_items';
     private $productModel;
 
-    public function __construct()
-    {
+    public function __construct() {
         $database = new Database();
         $this->conn = $database->getConnection();
         $this->productModel = new ProductModel();
     }
 
-    public function createOrder($userId, $cartItems)
-    {
+    /**
+     * Crée une nouvelle commande à partir du panier
+     * @param int $userId
+     * @param array $cartItems Format: [productId => quantity, ...]
+     * @return int|false ID de la commande ou false
+     */
+    public function createOrder($userId, $cartItems) {
         try {
             $this->conn->beginTransaction();
 
             $total = 0;
             $orderItems = [];
 
+            // Validation et calcul du total
             foreach ($cartItems as $productId => $quantity) {
                 $product = $this->productModel->getProductById($productId);
 
@@ -46,27 +50,30 @@ class OrderModel
                 $total += $product['price'] * $quantity;
             }
 
+            // Création de la commande
             $query = "INSERT INTO {$this->table} (user_id, total, status) 
                       VALUES (:user_id, :total, 'en cours')";
 
             $stmt = $this->conn->prepare($query);
-            $stmt->bindParam(':user_id', $userId);
+            $stmt->bindParam(':user_id', $userId, PDO::PARAM_INT);
             $stmt->bindParam(':total', $total);
             $stmt->execute();
 
             $orderId = $this->conn->lastInsertId();
 
+            // Insertion des articles de la commande
             $itemQuery = "INSERT INTO {$this->itemsTable} (order_id, product_id, quantity, price) 
                           VALUES (:order_id, :product_id, :quantity, :price)";
             $itemStmt = $this->conn->prepare($itemQuery);
 
             foreach ($orderItems as $item) {
-                $itemStmt->bindParam(':order_id', $orderId);
-                $itemStmt->bindParam(':product_id', $item['product_id']);
-                $itemStmt->bindParam(':quantity', $item['quantity']);
+                $itemStmt->bindParam(':order_id', $orderId, PDO::PARAM_INT);
+                $itemStmt->bindParam(':product_id', $item['product_id'], PDO::PARAM_INT);
+                $itemStmt->bindParam(':quantity', $item['quantity'], PDO::PARAM_INT);
                 $itemStmt->bindParam(':price', $item['price']);
                 $itemStmt->execute();
 
+                // Mise à jour du stock
                 $this->productModel->updateStock($item['product_id'], -$item['quantity']);
             }
 
@@ -79,23 +86,25 @@ class OrderModel
             return false;
         }
     }
-    public function getOrderById($orderId)
-    {
+
+    /**
+     * Récupère une commande par son ID
+     * @param int $orderId
+     * @return array|null
+     */
+    public function getOrderById($orderId) {
         $query = "SELECT o.*, u.name as user_name, u.email as user_email
                   FROM {$this->table} o
                   INNER JOIN users u ON o.user_id = u.id
                   WHERE o.id = :id LIMIT 1";
 
         $stmt = $this->conn->prepare($query);
-        $stmt->bindParam(':id', $orderId);
+        $stmt->bindParam(':id', $orderId, PDO::PARAM_INT);
         $stmt->execute();
 
         if ($stmt->rowCount() > 0) {
             $order = $stmt->fetch();
-
-            // Récupérer les articles de la commande
             $order['items'] = $this->getOrderItems($orderId);
-
             return $order;
         }
 
@@ -104,16 +113,17 @@ class OrderModel
 
     /**
      * Récupère les articles d'une commande
+     * @param int $orderId
+     * @return array
      */
-    public function getOrderItems($orderId)
-    {
+    public function getOrderItems($orderId) {
         $query = "SELECT oi.*, p.name as product_name, p.description as product_description
                   FROM {$this->itemsTable} oi
                   INNER JOIN products p ON oi.product_id = p.id
                   WHERE oi.order_id = :order_id";
 
         $stmt = $this->conn->prepare($query);
-        $stmt->bindParam(':order_id', $orderId);
+        $stmt->bindParam(':order_id', $orderId, PDO::PARAM_INT);
         $stmt->execute();
 
         return $stmt->fetchAll();
@@ -121,15 +131,16 @@ class OrderModel
 
     /**
      * Récupère toutes les commandes d'un utilisateur
+     * @param int $userId
+     * @return array
      */
-    public function getOrdersByUserId($userId)
-    {
+    public function getOrdersByUserId($userId) {
         $query = "SELECT * FROM {$this->table} 
                   WHERE user_id = :user_id 
                   ORDER BY created_at DESC";
 
         $stmt = $this->conn->prepare($query);
-        $stmt->bindParam(':user_id', $userId);
+        $stmt->bindParam(':user_id', $userId, PDO::PARAM_INT);
         $stmt->execute();
 
         $orders = $stmt->fetchAll();
@@ -144,9 +155,11 @@ class OrderModel
 
     /**
      * Met à jour le statut d'une commande
+     * @param int $orderId
+     * @param string $status
+     * @return bool
      */
-    public function updateOrderStatus($orderId, $status)
-    {
+    public function updateOrderStatus($orderId, $status) {
         $validStatuses = ['en cours', 'confirmé', 'expédié', 'livré', 'annulé'];
 
         if (!in_array($status, $validStatuses)) {
@@ -156,17 +169,17 @@ class OrderModel
         $query = "UPDATE {$this->table} SET status = :status WHERE id = :id";
 
         $stmt = $this->conn->prepare($query);
-        $stmt->bindParam(':id', $orderId);
+        $stmt->bindParam(':id', $orderId, PDO::PARAM_INT);
         $stmt->bindParam(':status', $status);
 
         return $stmt->execute();
     }
 
     /**
-     * Récupère toutes les commandes
+     * Récupère toutes les commandes (pour admin)
+     * @return array
      */
-    public function getAllOrders()
-    {
+    public function getAllOrders() {
         $query = "SELECT o.*, u.name as user_name, u.email as user_email
                   FROM {$this->table} o
                   INNER JOIN users u ON o.user_id = u.id
@@ -180,9 +193,10 @@ class OrderModel
 
     /**
      * Annule une commande et restaure les stocks
+     * @param int $orderId
+     * @return bool
      */
-    public function cancelOrder($orderId)
-    {
+    public function cancelOrder($orderId) {
         try {
             $this->conn->beginTransaction();
 
@@ -208,9 +222,9 @@ class OrderModel
 
     /**
      * Récupère les statistiques des commandes
+     * @return array
      */
-    public function getOrderStats()
-    {
+    public function getOrderStats() {
         $query = "SELECT 
                     COUNT(*) as total_orders,
                     SUM(CASE WHEN status != 'annulé' THEN total ELSE 0 END) as total_revenue,

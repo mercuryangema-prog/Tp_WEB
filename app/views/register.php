@@ -1,5 +1,5 @@
 <?php
-// /app/views/register.php
+// app/views/register.php
 ?>
 
 <h1>Créer un compte</h1>
@@ -31,7 +31,7 @@
         <button type="submit" class="btn btn-primary">S'inscrire</button>
     </form>
 
-    <p style="margin-top: 20px; text-align: center;">
+    <p class="text-center">
         Déjà un compte ? 
         <a href="/index.php?controller=Auth&action=showLogin">Se connecter</a>
     </p>
