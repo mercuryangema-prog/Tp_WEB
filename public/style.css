@@ -1,0 +1,307 @@
+/* /public/css/style.css */
+:root {
+    --primary-color: #007bff;
+    --primary-color-dark: #0056b3;
+    --secondary-color: #28a745;
+    --error-color: #dc3545;
+    --text-dark: #343a40;
+    --text-light: #6c757d;
+    --bg-light: #f8f9fa;
+    --card-bg: #ffffff;
+    --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+body {
+    font-family: sans-serif;
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-light);
+    color: var(--text-dark);
+    line-height: 1.6;
+}
+
+.container {
+    width: 95%;
+    max-width: 1400px;
+    margin: 30px auto;
+    padding: 20px;
+    background-color: var(--card-bg);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+
+h2 {
+    color: var(--primary-color);
+    padding-bottom: 10px;
+    margin-bottom: 25px;
+    font-weight: 600;
+    font-size: 2em;
+}
+
+header {
+    background-color: var(--text-dark); 
+    color: white;
+    padding: 15px 0;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+}
+
+header .container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 30px;
+    margin: auto; 
+    background-color: transparent;
+    box-shadow: none;
+    border-radius: 0;
+}
+
+header h1 {
+    font-size: 1.8em;
+    margin: 0;
+}
+
+header nav {
+    display: flex; 
+    align-items: center;
+}
+
+header nav a {
+    display: inline-block;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 10px 15px; 
+    margin-left: 10px; 
+    border-radius: 6px;
+    transition: background-color 0.3s;
+    font-weight: 500;
+}
+
+header nav a.button-action {
+    background-color: var(--primary-color); 
+    margin-left: 20px; 
+}
+
+header nav a.logout-btn {
+    background-color: var(--error-color); 
+}
+
+header nav a:hover {
+    background-color: rgba(255, 255, 255, 0.15);
+}
+
+header nav a.button-action:hover {
+    background-color: var(--primary-color-dark);
+}
+
+header nav span {
+    color: #ffffff;
+    margin-right: 15px;
+    padding: 0 10px;
+}
+
+.button {
+    display: inline-block;
+    padding: 10px 18px;
+    margin-top: 10px;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+    font-weight: 500;
+    cursor: pointer;
+    text-align: center;
+    border: 1px solid transparent;
+}
+
+.button {
+    background-color: var(--text-light); 
+    color: white;
+}
+
+.button.primary {
+    background-color: var(--primary-color); 
+    border-color: var(--primary-color);
+}
+
+.button.primary:hover {
+    background-color: var(--primary-color-dark);
+}
+
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 30px;
+}
+
+.product-card {
+    background-color: var(--card-bg);
+    border-radius: 10px;
+    padding: 25px;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow);
+}
+
+.product-card h3 {
+    font-size: 1.4em;
+    color: var(--primary-color);
+    margin-top: 0;
+}
+
+.product-card .price {
+    font-size: 1.3em;
+    color: var(--error-color);
+    font-weight: 600;
+    margin: 15px 0;
+}
+
+.product-detail {
+    padding: 30px;
+    border: 1px solid #e9ecef;
+    border-radius: 10px;
+    background-color: var(--card-bg);
+}
+
+.cart-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+}
+
+.cart-table th, .cart-table td {
+    border: 1px solid #dee2e6;
+    padding: 12px;
+    text-align: left;
+}
+
+.cart-table th {
+    background-color: #e9ecef;
+}
+
+.cart-table tfoot td {
+    font-size: 1.2em;
+    font-weight: 700;
+    background-color: #f1f1f1;
+}
+
+.cart-actions {
+    margin-top: 30px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 15px;
+}
+
+footer {
+    background-color: #e9ecef;
+    color: var(--text-light);
+    padding: 15px 0;
+    margin-top: 40px;
+    text-align: center;
+}
+
+.alert-info {
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 6px;
+    background-color: #d1ecf1;
+    color: #0c5460;
+    border: 1px solid #bee5eb;
+    font-weight: 500;
+}
+
+input[type="number"], input[type="text"], input[type="email"], input[type="password"] {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    box-sizing: border-box;
+    font-size: 1em;
+    width: 100%;
+}
+
+input[type="number"]:focus, input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.25);
+    outline: none;
+}
+
+.login-form-container {
+    max-width: 450px;
+    margin: 40px auto;
+    padding: 30px;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.05);
+}
+
+.form-group {
+    margin-bottom: 20px;
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group label {
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.order-card {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    margin-bottom: 25px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.order-header {
+    background-color: #f1f1f1;
+    padding: 15px;
+    border-bottom: 1px solid #dee2e6;
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+}
+
+.order-items {
+    list-style: none;
+    padding: 15px 20px;
+    margin: 0;
+}
+
+.order-items li {
+    padding: 5px 0;
+    border-bottom: 1px dashed #eee;
+}
+
+.order-footer {
+    padding: 15px;
+    text-align: right;
+    background-color: #f9f9f9;
+    border-bottom-left-radius: 8px;
+    border-bottom-right-radius: 8px;
+    font-size: 1.1em;
+}
+
+.order-status {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 0.8em;
+    font-weight: 700;
+}
+
+.status-en_cours {
+    background-color: #ffc107;
+    color: #343a40;
+}
+.status-livree {
+    background-color: var(--secondary-color);
+    color: white;
+}
+.status-annulee {
+    background-color: var(--error-color);
+    color: white;
+}
