@@ -1,13 +1,13 @@
 <?php
 
 require_once ROOT_PATH . 'app/models/ProductModel.php';
-require_once ROOT_PATH . 'app/models/OrderModel.php'; // NE PAS OUBLIER CETTE INCLUSION
+require_once ROOT_PATH . 'app/models/OrderModel.php';
 require_once ROOT_PATH . 'config/Database.php';
 
 class CartController
 {
     private $productModel;
-    private $orderModel; // On ajoute le modèle de commande
+    private $orderModel;
     private $db;
 
     public function __construct()
@@ -15,7 +15,7 @@ class CartController
         $database = new Database();
         $this->db = $database->getConnection();
         $this->productModel = new ProductModel($this->db);
-        $this->orderModel = new OrderModel($this->db); // Initialisation
+        $this->orderModel = new OrderModel($this->db);
 
         if (!isset($_SESSION['cart'])) {
             $_SESSION['cart'] = [];
@@ -30,29 +30,24 @@ class CartController
         require_once ROOT_PATH . 'views/template.php';
     }
 
-    // --- ACTION POUR VALIDER LA COMMANDE ---
     public function checkout()
     {
-        // 1. Vérifier si l'utilisateur est connecté
         if (!isset($_SESSION['user'])) {
             header('Location: index.php?controller=user&action=login&msg=' . urlencode('Vous devez être connecté pour commander.'));
             exit;
         }
 
-        // 2. Vérifier si le panier n'est pas vide
         if (empty($_SESSION['cart'])) {
             header('Location: index.php?controller=cart&action=view&msg=' . urlencode('Votre panier est vide.'));
             exit;
         }
 
-        // 3. Appeler le modèle pour créer la commande
         $userId = $_SESSION['user']['id'];
         $cart = $_SESSION['cart'];
 
         $orderId = $this->orderModel->createOrderFromCart($userId, $cart);
 
         if ($orderId) {
-            // 4. Vider le panier après succès
             $_SESSION['cart'] = [];
             header('Location: index.php?controller=user&action=history&msg=' . urlencode('Commande validée avec succès !'));
             exit;
@@ -62,7 +57,6 @@ class CartController
         }
     }
 
-    // ... (tes méthodes add et remove restent identiques ici) ...
 
     public function add()
     {

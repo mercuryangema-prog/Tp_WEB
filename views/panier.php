@@ -1,6 +1,6 @@
-<?php 
+<?php
 
-$cartItems = $_SESSION['cart'] ?? []; 
+$cartItems = $_SESSION['cart'] ?? [];
 
 ?>
 
@@ -9,7 +9,7 @@ $cartItems = $_SESSION['cart'] ?? [];
 <?php if (empty($cartItems)): ?>
     <p>Votre panier est vide. Visitez notre <a href="index.php?controller=product&action=catalogue">catalogue</a> pour ajouter des articles !</p>
 <?php else: ?>
-    
+
     <table class="cart-table">
         <thead>
             <tr>
@@ -21,12 +21,12 @@ $cartItems = $_SESSION['cart'] ?? [];
             </tr>
         </thead>
         <tbody>
-            <?php 
+            <?php
             $grandTotal = 0;
-            foreach ($cartItems as $id => $item): 
+            foreach ($cartItems as $id => $item):
                 $qty = (int)$item['quantity'];
                 $price = (float)$item['price'];
-                
+
                 $lineTotal = $price * $qty;
                 $grandTotal += $lineTotal;
             ?>
@@ -54,7 +54,7 @@ $cartItems = $_SESSION['cart'] ?? [];
 
     <div class="cart-actions">
         <a href="index.php?controller=product&action=catalogue" class="button">Continuer mes achats</a>
-        
+
         <a href="index.php?controller=order&action=placeOrder" class="button primary">Passer la Commande</a>
     </div>
 
